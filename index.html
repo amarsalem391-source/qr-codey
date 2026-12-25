@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Codey — إنشاء ومسح رموز QR بسرعة وأناقة</title>
+  <meta name="description" content="أنشئ رمز QR مخصص من أي رابط أو نص أو واي فاي، وامسح رموز QR مباشرة من الكاميرا أو الصور أو الروابط." />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#7c3aed" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="QR Codey" />
+
+  <!-- Arabic & Display Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Background Glows -->
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand" aria-label="QR Codey Home">
+        <img src="assets/logo.jpg" alt="QR Codey Logo" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name"><span class="white">QR</span> <span class="purple">Codey</span></span>
+          <span class="brand-tagline">إنشاء ومسح فوري</span>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <span class="privacy-badge" title="كل العمليات تتم داخل متصفحك فقط بدون رفع بياناتك لأي خادم">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          خاص وآمن 100%
+        </span>
+        <button type="button" class="btn-install" id="installAppBtn" title="تثبيت QR Codey كتطبيق بأيقونة على شاشة جهازك">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>تثبيت التطبيق</span>
+        </button>
+        <button type="button" class="btn-ghost" id="toggleHistoryBtn" aria-controls="historyDrawer" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>السجل</span>
+          <span class="history-count" id="historyCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container main-content">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-pill">
+        <span class="pulse-dot"></span>
+        أداة ذكية لإنشاء وقراءة QR Code
+      </div>
+      <h1 class="hero-title">
+        حوّل أي <span class="gradient-text">رابط إلى QR</span><br />
+        أو امسح أي كود في ثوانٍ
+      </h1>
+      <p class="hero-subtitle">
+        صمّم رمز QR بألوانك وشعارك وحمّله بجودة عالية PNG أو SVG، أو امسح أي رمز عبر الكاميرا أو برفع صورة أو بلصقها مباشرة.
+      </p>
+
+      <!-- Main Mode Switcher -->
+      <div class="mode-switcher" role="tablist" aria-label="اختر الوضع">
+        <button
+          type="button"
+          class="mode-tab active"
+          role="tab"
+          id="tabGenerate"
+          aria-selected="true"
+          aria-controls="panelGenerate"
+          data-mode="generate"
+        >
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-3"/><path d="M14 20h6"/></svg>
+          إنشاء QR Code
+        </button>
+        <button
+          type="button"
+          class="mode-tab"
+          role="tab"
+          id="tabScan"
+          aria-selected="false"
+          aria-controls="panelScan"
+          data-mode="scan"
+        >
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+          مسح QR Code
+        </button>
+      </div>
+    </section>
+
+    <!-- GENERATE PANEL -->
+    <section id="panelGenerate" class="workspace-panel active" role="tabpanel" aria-labelledby="tabGenerate">
+      <div class="generate-grid">
+        <!-- Left (RTL: Right) — Controls -->
+        <div class="glass-card controls-card">
+          <div class="card-section">
+            <label class="section-label">نوع المحتوى</label>
+            <div class="type-pills" id="contentTypePills">
+              <button type="button" class="type-pill active" data-type="url">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                رابط
+              </button>
+              <button type="button" class="type-pill" data-type="text">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+                نص
+              </button>
+              <button type="button" class="type-pill" data-type="wifi">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+                واي فاي
+              </button>
+              <button type="button" class="type-pill" data-type="whatsapp">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                واتساب
+              </button>
+              <button type="button" class="type-pill" data-type="email">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                بريد
+              </button>
+              <button type="button" class="type-pill" data-type="phone">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                هاتف
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Inputs -->
+          <div class="card-section input-forms">
+            <!-- URL -->
+            <div class="form-group active" data-form="url">
+              <label for="inputUrl" class="field-label">الرابط (URL)</label>
+              <div class="input-with-icon">
+                <input type="url" id="inputUrl" class="text-input ltr" placeholder="https://example.com" value="https://example.com" />
+                <button type="button" class="input-action-btn" id="clearUrlBtn" title="مسح">×</button>
+              </div>
+              <p class="field-hint">اكتب أي رابط وسيتم تحديث رمز QR فورياً.</p>
+            </div>
+
+            <!-- Text -->
+            <div class="form-group" data-form="text">
+              <label for="inputText" class="field-label">النص</label>
+              <textarea id="inputText" class="text-input textarea" rows="3" placeholder="اكتب أي نص أو رسالة هنا..."></textarea>
+            </div>
+
+            <!-- Wi-Fi -->
+            <div class="form-group" data-form="wifi">
+              <div class="form-row-2">
+                <div>
+                  <label for="wifiSsid" class="field-label">اسم الشبكة (SSID)</label>
+                  <input type="text" id="wifiSsid" class="text-input ltr" placeholder="MyHomeWiFi" />
+                </div>
+                <div>
+                  <label for="wifiEncryption" class="field-label">نوع الحماية</label>
+                  <select id="wifiEncryption" class="text-input">
+                    <option value="WPA">WPA / WPA2</option>
+                    <option value="WEP">WEP</option>
+                    <option value="nopass">بدون كلمة مرور</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-mt">
+                <label for="wifiPass" class="field-label">كلمة المرور</label>
+                <input type="text" id="wifiPass" class="text-input ltr" placeholder="••••••••" />
+              </div>
+            </div>
+
+            <!-- WhatsApp -->
+            <div class="form-group" data-form="whatsapp">
+              <label for="waPhone" class="field-label">رقم الواتساب (مع كود الدولة)</label>
+              <input type="tel" id="waPhone" class="text-input ltr" placeholder="201001234567" />
+              <div class="form-mt">
+                <label for="waMessage" class="field-label">رسالة جاهزة (اختياري)</label>
+                <textarea id="waMessage" class="text-input textarea" rows="2" placeholder="أهلاً، حابب أستفسر عن..."></textarea>
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group" data-form="email">
+              <label for="emailTo" class="field-label">البريد الإلكتروني</label>
+              <input type="email" id="emailTo" class="text-input ltr" placeholder="hello@example.com" />
+              <div class="form-row-2 form-mt">
+                <div>
+                  <label for="emailSubject" class="field-label">الموضوع (اختياري)</label>
+                  <input type="text" id="emailSubject" class="text-input" placeholder="موضوع الرسالة" />
+                </div>
+                <div>
+                  <label for="emailBody" class="field-label">نص الرسالة (اختياري)</label>
+                  <input type="text" id="emailBody" class="text-input" placeholder="محتوى الرسالة" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Phone -->
+            <div class="form-group" data-form="phone">
+              <label for="phoneNum" class="field-label">رقم الهاتف</label>
+              <input type="tel" id="phoneNum" class="text-input ltr" placeholder="+20 100 123 4567" />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Customization Accordion -->
+          <div class="card-section">
+            <div class="customize-header">
+              <span class="section-label">تخصيص التصميم</span>
+              <button type="button" class="btn-link" id="resetStyleBtn">إعادة ضبط</button>
+            </div>
+
+            <!-- Color Presets -->
+            <div class="preset-row" id="colorPresets" aria-label="قوالب الألوان">
+              <button type="button" class="color-preset active" data-fg="#7c3aed" data-fg2="#c084fc" data-bg="#ffffff" title="QR Codey بنفسجي">
+                <span class="swatch" style="background: linear-gradient(135deg, #7c3aed, #c084fc);"></span>
+                <span>بنفسجي</span>
+              </button>
+              <button type="button" class="color-preset" data-fg="#111118" data-fg2="#111118" data-bg="#ffffff" title="كلاسيكي">
+                <span class="swatch" style="background: #111118;"></span>
+                <span>كلاسيكي</span>
+              </button>
+              <button type="button" class="color-preset" data-fg="#0ea5e9" data-fg2="#6366f1" data-bg="#ffffff" title="أزرق نيون">
+                <span class="swatch" style="background: linear-gradient(135deg, #0ea5e9, #6366f1);"></span>
+                <span>أزرق</span>
+              </button>
+              <button type="button" class="color-preset" data-fg="#ec4899" data-fg2="#8b5cf6" data-bg="#ffffff" title="وردي">
+                <span class="swatch" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);"></span>
+                <span>وردي</span>
+              </button>
+              <button type="button" class="color-preset" data-fg="#f8fafc" data-fg2="#c084fc" data-bg="#0f0c1d" title="داكن">
+                <span class="swatch" style="background: linear-gradient(135deg, #0f0c1d 50%, #c084fc 50%);"></span>
+                <span>داكن</span>
+              </button>
+            </div>
+
+            <!-- Custom Pickers -->
+            <div class="style-grid">
+              <div class="picker-box">
+                <label for="fgColor">لون الكود</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="fgColor" value="#7c3aed" />
+                  <span id="fgColorHex">#7C3AED</span>
+                </div>
+              </div>
+              <div class="picker-box">
+                <label for="bgColor">لون الخلفية</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="bgColor" value="#ffffff" />
+                  <span id="bgColorHex">#FFFFFF</span>
+                </div>
+              </div>
+              <div class="picker-box">
+                <label for="dotStyle">شكل النقاط</label>
+                <select id="dotStyle" class="mini-select">
+                  <option value="rounded">ناعم (Rounded)</option>
+                  <option value="dots">دائري (Dots)</option>
+                  <option value="classy-rounded">أنيق (Classy)</option>
+                  <option value="square">مربع (Square)</option>
+                </select>
+              </div>
+              <div class="picker-box">
+                <label for="cornerStyle">شكل الزوايا</label>
+                <select id="cornerStyle" class="mini-select">
+                  <option value="extra-rounded">دائري ناعم</option>
+                  <option value="square">مربع</option>
+                  <option value="dot">نقطة</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Size & EC -->
+            <div class="style-grid form-mt">
+              <div class="picker-box">
+                <label for="qrSize">الدقة: <strong id="qrSizeValue">512px</strong></label>
+                <input type="range" id="qrSize" min="256" max="1024" step="64" value="512" class="range-slider" />
+              </div>
+              <div class="picker-box">
+                <label for="ecLevel">تصحيح الأخطاء</label>
+                <select id="ecLevel" class="mini-select">
+                  <option value="M">متوسط (M)</option>
+                  <option value="Q" selected>عالي (Q - موصى به)</option>
+                  <option value="H">أقصى (H - مع شعار)</option>
+                  <option value="L">منخفض (L)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Center Logo -->
+            <div class="logo-option-row form-mt">
+              <label class="toggle-wrap">
+                <input type="checkbox" id="useCenterLogo" />
+                <span class="toggle-track"></span>
+                <span>إضافة شعار في المنتصف</span>
+              </label>
+              <div class="logo-upload-controls" id="logoControls" hidden>
+                <button type="button" class="btn-chip active" id="useBrandLogoBtn">شعار QR Codey</button>
+                <label class="btn-chip" for="customLogoInput">رفع شعارك</label>
+                <input type="file" id="customLogoInput" accept="image/*" hidden />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right (RTL: Left) — Live Preview -->
+        <div class="glass-card preview-card">
+          <div class="preview-header">
+            <span class="preview-title">المعاينة المباشرة</span>
+            <span class="live-badge">
+              <span class="live-dot"></span>
+              مباشر
+            </span>
+          </div>
+
+          <div class="qr-stage">
+            <div class="scanner-corners" aria-hidden="true">
+              <span class="sc tl"></span>
+              <span class="sc tr"></span>
+              <span class="sc bl"></span>
+              <span class="sc br"></span>
+            </div>
+            <div id="qrCanvasWrap" class="qr-canvas-wrap">
+              <!-- QR rendered here -->
+            </div>
+            <p id="qrLibraryFallback" class="fallback-msg" hidden>
+              تعذر تحميل مكتبة إنشاء QR Code. تأكد من اتصالك بالإنترنت ثم أعد تحديث الصفحة.
+            </p>
+          </div>
+
+          <div class="payload-preview" id="payloadPreview" dir="ltr">https://example.com</div>
+
+          <div class="download-actions">
+            <button type="button" class="btn-primary" id="downloadPngBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              تحميل PNG
+            </button>
+            <div class="secondary-btns">
+              <button type="button" class="btn-secondary" id="downloadSvgBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                تحميل SVG
+              </button>
+              <button type="button" class="btn-secondary" id="copyQrBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                نسخ الصورة
+              </button>
+            </div>
+            <button type="button" class="btn-ghost full-width" id="saveHistoryBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              حفظ في السجل
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCAN PANEL -->
+    <section id="panelScan" class="workspace-panel" role="tabpanel" aria-labelledby="tabScan" hidden>
+      <div class="glass-card scan-card">
+        <!-- Sub-tabs -->
+        <div class="scan-tabs" role="tablist" aria-label="طريقة المسح">
+          <button type="button" class="scan-tab active" data-scan-mode="upload">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            رفع صورة
+          </button>
+          <button type="button" class="scan-tab" data-scan-mode="camera">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            الكاميرا المباشرة
+          </button>
+          <button type="button" class="scan-tab" data-scan-mode="url">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            رابط صورة
+          </button>
+        </div>
+
+        <!-- Upload Image -->
+        <div class="scan-view active" id="scanViewUpload">
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="اضغط أو اسحب صورة رمز QR هنا">
+            <input type="file" id="qrFileInput" accept="image/*" hidden />
+            <div class="dropzone-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>
+            </div>
+            <h3>اسحب وأفلت صورة QR Code هنا</h3>
+            <p>أو اضغط لاختيار صورة من جهازك — يمكنك أيضاً لصق الصورة مباشرة بـ <kbd>Ctrl + V</kbd></p>
+            <span class="btn-secondary inline-btn">اختيار صورة</span>
+          </div>
+          <div class="uploaded-preview" id="uploadedPreview" hidden>
+            <img id="uploadedImg" alt="معاينة الصورة المرفوعة" />
+            <button type="button" class="btn-ghost" id="resetUploadBtn">مسح صورة أخرى</button>
+          </div>
+        </div>
+
+        <!-- Live Camera -->
+        <div class="scan-view" id="scanViewCamera" hidden>
+          <div class="camera-stage" id="cameraStage">
+            <video id="cameraVideo" playsinline muted autoplay></video>
+            <div class="camera-overlay" id="cameraOverlay">
+              <div class="viewfinder">
+                <span class="vf-corner tl"></span>
+                <span class="vf-corner tr"></span>
+                <span class="vf-corner bl"></span>
+                <span class="vf-corner br"></span>
+                <div class="laser-beam" id="laserBeam"></div>
+              </div>
+              <p class="camera-hint" id="cameraHint">اضغط "تشغيل الكاميرا" لبدء المسح</p>
+            </div>
+          </div>
+          <div class="camera-controls">
+            <button type="button" class="btn-primary" id="startCameraBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              تشغيل الكاميرا
+            </button>
+            <button type="button" class="btn-secondary" id="stopCameraBtn" hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+              إيقاف الكاميرا
+            </button>
+            <button type="button" class="btn-secondary" id="flipCameraBtn" hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              تبديل الكاميرا
+            </button>
+          </div>
+        </div>
+
+        <!-- Image URL -->
+        <div class="scan-view" id="scanViewUrl" hidden>
+          <form id="scanUrlForm" class="scan-url-form">
+            <label for="scanImageUrl" class="field-label">رابط صورة الـ QR Code</label>
+            <div class="url-scan-row">
+              <input type="url" id="scanImageUrl" class="text-input ltr" placeholder="https://example.com/my-qr.png" required />
+              <button type="submit" class="btn-primary">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                فحص الآن
+              </button>
+            </div>
+            <p class="field-hint">ملاحظة: بعض المواقع تمنع قراءة الصور مباشرة بسبب سياسة الأمان (CORS). لو حدث ذلك، احفظ الصورة ثم ارفعها من تبويب "رفع صورة".</p>
+          </form>
+        </div>
+
+        <!-- Scan Status / Error -->
+        <div class="scan-status" id="scanStatus" hidden></div>
+
+        <!-- Scan Result Card -->
+        <div class="result-card" id="scanResultCard" hidden>
+          <div class="result-header">
+            <div class="result-badge" id="resultTypeBadge">تم المسح بنجاح</div>
+            <button type="button" class="btn-link" id="clearResultBtn">مسح النتيجة</button>
+          </div>
+
+          <div class="result-content" id="resultContent" dir="auto"></div>
+          <div class="wifi-details" id="wifiDetails" hidden></div>
+
+          <div class="result-actions">
+            <a href="#" id="openResultLink" class="btn-primary" target="_blank" rel="noopener noreferrer" hidden>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              فتح الرابط
+            </a>
+            <button type="button" class="btn-primary" id="connectWifiBtn" hidden>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+              اتصال مباشر بالشبكة
+            </button>
+            <button type="button" class="btn-primary" id="openPaperBtn" hidden>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+              عرض الورقة
+            </button>
+            <button type="button" class="btn-secondary" id="copyResultBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              نسخ النتيجة
+            </button>
+            <button type="button" class="btn-secondary" id="regenerateFromScanBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h6v6h-6z"/></svg>
+              تخصيص كـ QR جديد
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Strip -->
+    <section class="features-strip">
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h3>فوري وسريع</h3>
+        <p>معاينة حية أثناء الكتابة ومسح سريع للصور والكاميرا بدون أي انتظار.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+        </div>
+        <h3>تصميم على ذوقك</h3>
+        <p>تدرجات لونية، زوايا دائرية، وإمكانية وضع شعارك في منتصف الكود.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3>خصوصية كاملة</h3>
+        <p>كل البيانات تُعالج محلياً داخل متصفحك ولا يتم إرسالها إلى أي خادم.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- History Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="history-drawer" id="historyDrawer" aria-label="سجل رموز QR" hidden>
+    <div class="drawer-header">
+      <h2>السجل الأخير</h2>
+      <div class="drawer-header-actions">
+        <button type="button" class="btn-link danger" id="clearHistoryBtn">مسح الكل</button>
+        <button type="button" class="close-btn" id="closeHistoryBtn" aria-label="إغلاق">×</button>
+      </div>
+    </div>
+    <div class="history-list" id="historyList">
+      <p class="empty-history">لا يوجد عناصر محفوظة بعد.</p>
+    </div>
+  </aside>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong class="brand-inline"><span class="white">QR</span> <span class="purple">Codey</span></strong> — إنشاء ومسح رموز QR بسهولة</span>
+      <span class="footer-note">يعمل مباشرة داخل المتصفح • يدعم العربية</span>
+    </div>
+  </footer>
+
+  <!-- Text Paper Sheet Modal -->
+  <div class="modal-backdrop" id="paperModalBackdrop" hidden></div>
+  <div class="paper-modal" id="paperModal" role="dialog" aria-modal="true" aria-labelledby="paperModalTitle" hidden>
+    <div class="paper-sheet">
+      <div class="paper-top">
+        <div class="paper-title-wrap">
+          <span class="paper-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </span>
+          <div>
+            <h3 id="paperModalTitle">محتوى الرسالة</h3>
+            <span class="paper-meta" id="paperCharCount">0 حرف</span>
+          </div>
+        </div>
+        <button type="button" class="paper-close-btn" id="closePaperBtn" aria-label="إغلاق">×</button>
+      </div>
+      <div class="paper-body" id="paperTextContent" dir="auto"></div>
+      <div class="paper-actions">
+        <button type="button" class="paper-btn primary" id="paperCopyBtn">نسخ النص</button>
+        <button type="button" class="paper-btn" id="paperDownloadBtn">تحميل .txt</button>
+        <button type="button" class="paper-btn" id="paperPrintBtn">طباعة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install Help Modal -->
+  <div class="modal-backdrop" id="installModalBackdrop" hidden></div>
+  <div class="install-modal" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle" hidden>
+    <div class="install-modal-header">
+      <img src="assets/icon-192.png" alt="QR Codey" class="install-modal-icon" />
+      <div>
+        <h3 id="installModalTitle">تثبيت تطبيق QR Codey</h3>
+        <p>أيقونة اختصار سريعة على شاشة موبايلك</p>
+      </div>
+      <button type="button" class="close-btn" id="closeInstallModalBtn" aria-label="إغلاق">×</button>
+    </div>
+    <div class="install-modal-body">
+      <div class="install-step">
+        <span class="step-num">1</span>
+        <p><strong>أندرويد (Chrome):</strong> اضغط قائمة المتصفح (⋮) ثم اختر <strong>"تثبيت التطبيق"</strong> أو <strong>"الإضافة إلى الشاشة الرئيسية"</strong>. بعد التثبيت سيظهر <strong>QR Codey</strong> أيضاً داخل قائمة <strong>مشاركة (Share)</strong> في أي تطبيق آخر لتحويل أي رابط إلى QR فوراً!</p>
+      </div>
+      <div class="install-step">
+        <span class="step-num">2</span>
+        <p><strong>آيفون (Safari):</strong> اضغط زر المشاركة أسفل الشاشة ثم اختر <strong>"إضافة إلى الصفحة الرئيسية" (Add to Home Screen)</strong>.</p>
+      </div>
+      <div class="install-step">
+        <span class="step-num">3</span>
+        <p><strong>اختصارات سريعة:</strong> بعد التثبيت اضغط مطوّلاً على أيقونة التطبيق للوصول المباشر لـ <strong>"مسح QR"</strong> أو <strong>"إنشاء QR"</strong> حتى بدون إنترنت.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile App Bottom Navigation (shown in installed PWA standalone mode) -->
+  <nav class="app-bottom-nav" id="appBottomNav" aria-label="تنقل التطبيق">
+    <button type="button" class="bnav-btn active" data-bnav="generate">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-3"/><path d="M14 20h6"/></svg>
+      <span>إنشاء</span>
+    </button>
+    <button type="button" class="bnav-btn bnav-scan" data-bnav="scan">
+      <span class="bnav-scan-circle">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+      </span>
+      <span>مسح</span>
+    </button>
+    <button type="button" class="bnav-btn" data-bnav="history">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>السجل</span>
+    </button>
+  </nav>
+
+  <!-- Hidden canvas for image decoding -->
+  <canvas id="decodeCanvas" hidden></canvas>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Offline Local Libraries -->
+  <script src="vendor/qr-code-styling.js"></script>
+  <script src="vendor/jsqr.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

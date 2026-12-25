@@ -1,0 +1,71 @@
+{
+  "name": "QR Codey — إنشاء ومسح رموز QR",
+  "short_name": "QR Codey",
+  "description": "أنشئ رمز QR مخصص من أي رابط أو نص أو واي فاي، وامسح رموز QR مباشرة من الكاميرا أو الصور أو عبر مشاركة الروابط من أي تطبيق.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#050509",
+  "theme_color": "#7c3aed",
+  "categories": ["utilities", "productivity", "tools"],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "مسح QR Code",
+      "short_name": "مسح QR",
+      "description": "افتح الكاميرا أو الماسح مباشرة لقراءة رمز QR",
+      "url": "./index.html?mode=scan",
+      "icons": [
+        {
+          "src": "./assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "إنشاء QR Code",
+      "short_name": "إنشاء QR",
+      "description": "أنشئ رمز QR جديد من رابط أو نص أو واي فاي",
+      "url": "./index.html?mode=generate",
+      "icons": [
+        {
+          "src": "./assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "title": "shared_title",
+      "text": "shared_text",
+      "url": "shared_url"
+    }
+  }
+}
